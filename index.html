@@ -10,19 +10,36 @@
 <aside class="side">
   <h1>スキャン画像のノイズ除去</h1>
   <div class="block">
-    <p class="note">画像はこのパソコンの中だけで処理します。どこにも送信されません。</p>
-    <button id="add" class="wide">画像を追加…</button>
+    <button id="add" class="wide">画像を選ぶ…</button>
     <input id="file" type="file" accept="image/*" multiple hidden>
-    <p class="muted small">画面に画像をドラッグ&ドロップしても追加できます。</p>
-    <label>ページ <select id="page"></select></label>
+    <p class="muted small">画像をこの画面にドラッグ&ドロップしてもOK。何枚でもまとめて入れられます。</p>
+  </div>
+
+  <div class="block">
+    <ol class="steps">
+      <li><b class="red">赤い点は消えます。</b><b class="blue">青い点は残ります。</b></li>
+      <li>間違っている点はクリックで切り替え。</li>
+      <li>下の「このページをダウンロード」を押す。</li>
+    </ol>
+    <p class="muted small">ドラッグで移動、マウスのホイールで拡大・縮小。</p>
+    <div id="stats"></div>
+  </div>
+
+  <div class="block">
+    <button id="save" class="primary" title="Ctrl+S">このページをダウンロード</button>
+    <div id="saveinfo" class="small"></div>
+    <label class="pagesel">ページ <span class="muted small">(✓ = ダウンロード済み)</span><select id="page"></select></label>
     <div class="row">
       <button id="prev" title="前のページ (P)">◀ 前</button>
       <button id="next" title="次のページ (N)">次 ▶</button>
     </div>
   </div>
 
-  <div class="block">
-    <div id="stats"></div>
+  <p class="note">ページを閉じると作業は消えます。全ページダウンロードしてから閉じてください。<br>画像はこのパソコンの中だけで処理され、どこにも送信されません。</p>
+
+  <details class="block advanced">
+    <summary>詳しい機能(使わなくてOK)</summary>
+    <div id="stats-detail"></div>
     <div class="row">
       <button id="cand-prev" title="前の候補 (Shift+Tab)">◀ 候補</button>
       <button id="cand-next" title="次の候補 (Tab)">候補 ▶</button>
@@ -35,37 +52,24 @@
     <label class="check indent"><input type="checkbox" id="tiny-markers"> 極小点(2px以下)も丸で囲む (T)</label>
     <label class="check"><input type="checkbox" id="preview"> 仕上がり(白黒2値)を表示 (F)</label>
     <div class="row">
-      <button id="all-on">全候補 on</button>
-      <button id="reset">初期状態に戻す</button>
+      <button id="all-on">候補をすべて消す</button>
+      <button id="reset">最初の状態に戻す</button>
     </div>
-  </div>
-
-  <div class="block">
-    <button id="save" class="primary" title="Ctrl+S">確定してダウンロード</button>
-    <div id="saveinfo" class="muted small"></div>
-  </div>
-
-  <details class="block">
-    <summary>検出パラメータ</summary>
-    <div id="params"></div>
-    <button id="redetect">この設定で再検出</button>
-    <p class="muted small">再検出すると、このページの on/off は初期状態に戻ります。</p>
-  </details>
-
-  <details class="block help" open>
-    <summary>操作</summary>
-    <ul>
-      <li><b class="red">赤</b> 削除する　<b class="blue">青</b> 候補だが残す</li>
-      <li>クリック: 候補の on/off</li>
-      <li>Shift+ドラッグ: 範囲内の候補を on</li>
-      <li>Alt+ドラッグ: 範囲内の候補を off</li>
-      <li>Ctrl+クリック: 候補でない黒い塊を削除対象に追加 / 解除</li>
-      <li>ドラッグ: 移動　ホイール: 拡大縮小</li>
-      <li>H を押している間: 色を隠す</li>
+    <ul class="help">
+      <li>Shift+ドラッグ: 範囲内の候補を消す(赤)</li>
+      <li>Alt+ドラッグ: 範囲内の候補を残す(青)</li>
+      <li>Ctrl+クリック: 色の付いていない黒い塊を消す対象に追加 / 解除</li>
+      <li>H を押している間: 色を隠して元画像を見る</li>
       <li>0: 全体表示　1: 等倍</li>
+      <li>N / P: 次 / 前のページ　Ctrl+S: ダウンロード</li>
     </ul>
-    <p class="muted small">「要確認」は本文の近くにある小さな点です。手書きの句読点であることが多いので、初期状態では残す(青)にしてあります。</p>
-    <p class="muted small">ダウンロードした画像は「元の名前_clean.png」(白黒2値、元と同じ解像度)です。</p>
+    <p class="muted small">「要確認」は本文の近くにある小さな点です。手書きの句読点であることが多いので、最初は残す(青)にしてあります。</p>
+    <details>
+      <summary>検出パラメータ</summary>
+      <div id="params"></div>
+      <button id="redetect">この設定で再検出</button>
+      <p class="muted small">再検出すると、このページで切り替えた点は最初の状態に戻ります。</p>
+    </details>
   </details>
 </aside>
 <main class="viewer" id="viewer">
@@ -74,7 +78,7 @@
     <canvas id="overlay"></canvas>
     <canvas id="mark"></canvas>
   </div>
-  <div class="empty" id="empty"><b>ここに画像をドラッグ&ドロップ</b><span>または左の「画像を追加…」から選んでください</span></div>
+  <div class="empty" id="empty"><b>ここにスキャン画像をドラッグ&ドロップ</b><span>または左の「画像を選ぶ…」から選んでください</span></div>
   <div class="selrect" id="sel"></div>
   <div class="drop" id="drop">ドロップして追加</div>
   <div class="loading" id="loading">処理中…</div>

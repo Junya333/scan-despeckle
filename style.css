@@ -33,11 +33,19 @@ button.primary.dirty { background: #c2410c; border-color: #c2410c; }
 .red { color: #e00; }
 .blue { color: #0a6cff; }
 summary { cursor: pointer; font-weight: 600; }
-.help ul { padding-left: 18px; margin: 6px 0; }
-.help li { margin: 2px 0; }
-#stats table { width: 100%; border-collapse: collapse; }
-#stats td { padding: 1px 4px; }
-#stats td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.steps { padding-left: 20px; margin: 0 0 6px; }
+.steps li { margin: 4px 0; }
+.steps b { display: inline-block; }
+ul.help { padding-left: 18px; margin: 8px 0; font-size: 12px; }
+ul.help li { margin: 2px 0; }
+.advanced details { margin-top: 10px; }
+.pagesel { margin-top: 10px; }
+#saveinfo { margin-top: 4px; }
+#saveinfo.done { color: #15803d; }
+#stats { margin-top: 6px; }
+#stats-detail table { width: 100%; border-collapse: collapse; }
+#stats-detail td { padding: 1px 4px; }
+#stats-detail td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 #params label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 4px 0; font-size: 12px; }
 #params input { width: 70px; font: inherit; padding: 2px 4px; }
 
