@@ -5,8 +5,9 @@ body {
   color: #1d1d1f; background: #f4f4f2;
 }
 h1 { font-size: 16px; margin: 0 0 12px; }
+h2 { font-size: 14px; margin: 0 0 6px; }
 .side {
-  width: 290px; flex: none; overflow-y: auto; overflow-x: hidden; padding: 14px;
+  width: 330px; flex: none; overflow-y: auto; overflow-x: hidden; padding: 14px;
   background: #fff; border-right: 1px solid #ddd; overflow-wrap: anywhere;
 }
 .block { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid #eee; }
@@ -35,7 +36,6 @@ button.primary.dirty { background: #c2410c; border-color: #c2410c; }
 summary { cursor: pointer; font-weight: 600; }
 .steps { padding-left: 20px; margin: 0 0 6px; }
 .steps li { margin: 4px 0; }
-.steps b { display: inline-block; }
 ul.help { padding-left: 18px; margin: 8px 0; font-size: 12px; }
 ul.help li { margin: 2px 0; }
 .advanced details { margin-top: 10px; }
