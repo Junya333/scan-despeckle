@@ -43,13 +43,15 @@ function updateSaveButton() {
   const it = cur();
   const dirty = it && it.dirty;
   $('save').classList.toggle('dirty', !!dirty);
-  $('save').textContent = dirty && it.saved ? 'このページをもう一度ダウンロード (変更あり)' : 'このページをダウンロード';
+  $('save').textContent = dirty && it.saved ? 'このページをもう一度ダウンロード' : 'このページをダウンロード';
   const done = it && it.saved && !dirty;
+  const allDone = S.items.length > 0 && S.items.every(x => x.saved && !x.dirty);
   $('saveinfo').classList.toggle('done', !!done);
   $('saveinfo').textContent = !it ? ''
-    : done ? `✓ ダウンロード済み${S.page < S.items.length - 1 ? '。「次 ▶」で次のページへ' : ''}`
-    : it.saved ? 'ダウンロード後に変更があります'
-    : 'まだダウンロードしていません';
+    : allDone ? '✓ 全部のページのダウンロードが終わりました。'
+    : done ? (S.page < S.items.length - 1 ? '✓ ダウンロードしました。「次 ▶」を押して、次のページに進んでください。' : '✓ ダウンロードしました。')
+    : it.saved ? 'ダウンロードしたあとで点を切り替えています。もう一度ダウンロードしてください。'
+    : 'このページはまだダウンロードしていません。';
 }
 
 function markDirty() { cur().dirty = true; updateSaveButton(); refreshList(); }
@@ -60,7 +62,7 @@ const outName = name => name.replace(/\.[^.]+$/, '') + '_clean.png';
 
 async function addFiles(files) {
   const imgs = [...files].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|tiff?|bmp)$/i.test(f.name));
-  if (!imgs.length) { toast('画像ファイル(JPEG・PNGなど)を選んでください'); return; }
+  if (!imgs.length) { toast('画像ファイル(JPEG や PNG など)を選んでください'); return; }
   imgs.sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }));
   const first = S.items.length;
   for (const f of imgs) {
@@ -245,7 +247,7 @@ function updateStats() {
   }
   html += `<tr><td><b>消す / 候補</b></td><td><b class="red">${S.on.size}</b> / ${S.cand.length}</td></tr></table>`;
   $('stats-detail').innerHTML = html;
-  $('stats').innerHTML = `このページで消す点: <b class="red">${S.on.size}</b> 個`;
+  $('stats').innerHTML = S.on.size ? `このページでは <b class="red">${S.on.size}</b> 個の点を消します。` : 'このページで消す点はありません。';
 }
 
 function setOn(ids, value) {
@@ -317,7 +319,7 @@ function hit(ix, iy) {
 
 function toggleManual(ix, iy) {
   const id = labelAtXY(ix, iy);
-  if (!id) { toast('黒い部分を Ctrl+クリックしてください'); return; }
+  if (!id) { toast('黒い点の上で、Ctrl キーを押しながらクリックしてください'); return; }
   const c = S.comps[id], it = cur();
   if (c.reason === 'manual') {
     S.on.delete(id); paintComp(id); c.reason = ''; paintComp(id);
@@ -367,7 +369,7 @@ window.addEventListener('mouseup', ev => {
       return cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1;
     });
     setOn(ids, d.mode === 'on');
-    toast(`${ids.length} 個を${d.mode === 'on' ? '消す' : '残す'}にしました`);
+    toast(`${ids.length} 個の点を${d.mode === 'on' ? '赤(消す)' : '青(残す)'}にしました`);
     return;
   }
   if (d.moved) { drawMarks(); return; }
@@ -394,7 +396,7 @@ function moveFocus(step, filter = null) {
     i = (i + step + n) % n;
     if (!filter || filter(S.comps[S.cand[i]])) { S.focus = i; centerOn(S.comps[S.cand[i]]); return; }
   }
-  toast('該当する点はありません');
+  toast('その種類の点はありません');
 }
 
 async function save() {
@@ -413,7 +415,7 @@ async function save() {
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     it.saved = true; it.dirty = false; it.on = new Set(S.on);
     updateSaveButton(); refreshList();
-    toast(`ダウンロードしました: ${a.download}`);
+    toast(`「${a.download}」として保存しました`);
   } catch (e) {
     console.error(e); alert('書き出しに失敗しました: ' + (e.message || e));
   } finally {

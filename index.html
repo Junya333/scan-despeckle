@@ -12,33 +12,37 @@
   <div class="block">
     <button id="add" class="wide">画像を選ぶ…</button>
     <input id="file" type="file" accept="image/*" multiple hidden>
-    <p class="muted small">画像をこの画面にドラッグ&ドロップしてもOK。何枚でもまとめて入れられます。</p>
+    <p class="muted small">スキャンした画像ファイルを選んでください。画像をこの画面にドラッグ&ドロップして入れることもできます。何ページ分でもまとめて入れられます。</p>
   </div>
 
   <div class="block">
+    <h2>使い方</h2>
     <ol class="steps">
-      <li><b class="red">赤い点は消えます。</b><b class="blue">青い点は残ります。</b></li>
-      <li>間違っている点はクリックで切り替え。</li>
-      <li>下の「このページをダウンロード」を押す。</li>
+      <li>画像を入れると、スキャンのときについた小さな黒い点(汚れ)を自動で探して、<b class="red">赤く</b>塗ります。赤い点は、ダウンロードした画像では消えています。</li>
+      <li>文字の一部や句読点など、消えては困るものが赤くなっていたら、その点をクリックしてください。<b class="blue">青</b>に変わり、消えずに残ります。もう一度クリックすると赤に戻ります。</li>
+      <li>最初から青い点は、汚れなのか句読点なのか判断がつかなかった点です。汚れだったら、クリックして赤にしてください。</li>
+      <li>汚れなのに色が付いていない点は、Ctrl キーを押しながらクリックすると赤になります。</li>
+      <li>確認が終わったら、下の「このページをダウンロード」を押してください。汚れを消した画像が保存されます。</li>
     </ol>
-    <p class="muted small">ドラッグで移動、マウスのホイールで拡大・縮小。</p>
+    <p class="muted small">画像はマウスでドラッグすると動かせます。マウスのホイールを回すと拡大・縮小できます。</p>
     <div id="stats"></div>
   </div>
 
   <div class="block">
     <button id="save" class="primary" title="Ctrl+S">このページをダウンロード</button>
     <div id="saveinfo" class="small"></div>
-    <label class="pagesel">ページ <span class="muted small">(✓ = ダウンロード済み)</span><select id="page"></select></label>
+    <label class="pagesel">ページ<select id="page"></select></label>
     <div class="row">
       <button id="prev" title="前のページ (P)">◀ 前</button>
       <button id="next" title="次のページ (N)">次 ▶</button>
     </div>
+    <p class="muted small">ダウンロードが済んだページには、ページ名の前に ✓ が付きます。</p>
   </div>
 
-  <p class="note">ページを閉じると作業は消えます。全ページダウンロードしてから閉じてください。<br>画像はこのパソコンの中だけで処理され、どこにも送信されません。</p>
+  <p class="note">作業の途中でこの画面を閉じたり再読み込みしたりすると、それまでの作業はすべて消えてしまいます。全部のページをダウンロードしてから閉じてください。</p>
 
   <details class="block advanced">
-    <summary>詳しい機能(使わなくてOK)</summary>
+    <summary>その他の機能(ふだんは使いません)</summary>
     <div id="stats-detail"></div>
     <div class="row">
       <button id="cand-prev" title="前の候補 (Shift+Tab)">◀ 候補</button>
@@ -52,18 +56,17 @@
     <label class="check indent"><input type="checkbox" id="tiny-markers"> 極小点(2px以下)も丸で囲む (T)</label>
     <label class="check"><input type="checkbox" id="preview"> 仕上がり(白黒2値)を表示 (F)</label>
     <div class="row">
-      <button id="all-on">候補をすべて消す</button>
+      <button id="all-on">色の付いた点をすべて赤にする</button>
       <button id="reset">最初の状態に戻す</button>
     </div>
     <ul class="help">
-      <li>Shift+ドラッグ: 範囲内の候補を消す(赤)</li>
-      <li>Alt+ドラッグ: 範囲内の候補を残す(青)</li>
-      <li>Ctrl+クリック: 色の付いていない黒い塊を消す対象に追加 / 解除</li>
-      <li>H を押している間: 色を隠して元画像を見る</li>
-      <li>0: 全体表示　1: 等倍</li>
-      <li>N / P: 次 / 前のページ　Ctrl+S: ダウンロード</li>
+      <li>Shift キーを押しながらドラッグすると、囲んだ範囲の色の付いた点をまとめて赤にします。</li>
+      <li>Alt キーを押しながらドラッグすると、まとめて青にします。</li>
+      <li>H キーを押している間は色が消えて、元の画像が見えます。</li>
+      <li>0 キーで全体表示、1 キーで等倍表示になります。</li>
+      <li>N キーで次のページ、P キーで前のページ、Ctrl+S でダウンロードします。</li>
     </ul>
-    <p class="muted small">「要確認」は本文の近くにある小さな点です。手書きの句読点であることが多いので、最初は残す(青)にしてあります。</p>
+    <p class="muted small">「要確認」は文字の近くにある小さな点です。手書きの句読点であることが多いので、最初は青(残す)にしてあります。</p>
     <details>
       <summary>検出パラメータ</summary>
       <div id="params"></div>
@@ -78,9 +81,9 @@
     <canvas id="overlay"></canvas>
     <canvas id="mark"></canvas>
   </div>
-  <div class="empty" id="empty"><b>ここにスキャン画像をドラッグ&ドロップ</b><span>または左の「画像を選ぶ…」から選んでください</span></div>
+  <div class="empty" id="empty"><b>ここにスキャン画像をドラッグ&ドロップしてください</b><span>左の「画像を選ぶ…」ボタンから選ぶこともできます</span></div>
   <div class="selrect" id="sel"></div>
-  <div class="drop" id="drop">ドロップして追加</div>
+  <div class="drop" id="drop">ここで離すと画像を追加します</div>
   <div class="loading" id="loading">処理中…</div>
   <div class="toast" id="toast"></div>
 </main>
