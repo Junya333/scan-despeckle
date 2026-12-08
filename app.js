@@ -43,8 +43,13 @@ function updateSaveButton() {
   const it = cur();
   const dirty = it && it.dirty;
   $('save').classList.toggle('dirty', !!dirty);
-  $('save').textContent = dirty ? '確定してダウンロード (未保存の変更あり)' : '確定してダウンロード';
-  $('saveinfo').textContent = !it ? '' : it.saved ? `ダウンロード済み: ${outName(it.name)}` : '未ダウンロード';
+  $('save').textContent = dirty && it.saved ? 'このページをもう一度ダウンロード (変更あり)' : 'このページをダウンロード';
+  const done = it && it.saved && !dirty;
+  $('saveinfo').classList.toggle('done', !!done);
+  $('saveinfo').textContent = !it ? ''
+    : done ? `✓ ダウンロード済み${S.page < S.items.length - 1 ? '。「次 ▶」で次のページへ' : ''}`
+    : it.saved ? 'ダウンロード後に変更があります'
+    : 'まだダウンロードしていません';
 }
 
 function markDirty() { cur().dirty = true; updateSaveButton(); refreshList(); }
@@ -55,7 +60,7 @@ const outName = name => name.replace(/\.[^.]+$/, '') + '_clean.png';
 
 async function addFiles(files) {
   const imgs = [...files].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|tiff?|bmp)$/i.test(f.name));
-  if (!imgs.length) { toast('画像ファイルを選んでください'); return; }
+  if (!imgs.length) { toast('画像ファイル(JPEG・PNGなど)を選んでください'); return; }
   imgs.sort((a, b) => a.name.localeCompare(b.name, 'ja', { numeric: true }));
   const first = S.items.length;
   for (const f of imgs) {
@@ -73,7 +78,7 @@ function refreshList() {
   S.items.forEach((it, i) => {
     const o = document.createElement('option');
     o.value = i;
-    o.textContent = (it.dirty ? '● ' : it.saved ? '✓ ' : '　 ') + it.name;
+    o.textContent = (it.saved && !it.dirty ? '✓ ' : '　 ') + it.name;
     sel.appendChild(o);
   });
   sel.value = S.page;
@@ -238,8 +243,9 @@ function updateStats() {
     if (!cnt[r]) continue;
     html += `<tr><td>${REASON_LABELS[r]}</td><td><span class="red">${on[r] || 0}</span> / ${cnt[r]}</td></tr>`;
   }
-  html += `<tr><td><b>削除する / 候補</b></td><td><b class="red">${S.on.size}</b> / ${S.cand.length}</td></tr></table>`;
-  $('stats').innerHTML = html;
+  html += `<tr><td><b>消す / 候補</b></td><td><b class="red">${S.on.size}</b> / ${S.cand.length}</td></tr></table>`;
+  $('stats-detail').innerHTML = html;
+  $('stats').innerHTML = `このページで消す点: <b class="red">${S.on.size}</b> 個`;
 }
 
 function setOn(ids, value) {
@@ -311,7 +317,7 @@ function hit(ix, iy) {
 
 function toggleManual(ix, iy) {
   const id = labelAtXY(ix, iy);
-  if (!id) { toast('黒い部分をクリックしてください'); return; }
+  if (!id) { toast('黒い部分を Ctrl+クリックしてください'); return; }
   const c = S.comps[id], it = cur();
   if (c.reason === 'manual') {
     S.on.delete(id); paintComp(id); c.reason = ''; paintComp(id);
@@ -361,7 +367,7 @@ window.addEventListener('mouseup', ev => {
       return cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1;
     });
     setOn(ids, d.mode === 'on');
-    toast(`${ids.length} 個を ${d.mode}`);
+    toast(`${ids.length} 個を${d.mode === 'on' ? '消す' : '残す'}にしました`);
     return;
   }
   if (d.moved) { drawMarks(); return; }
@@ -388,7 +394,7 @@ function moveFocus(step, filter = null) {
     i = (i + step + n) % n;
     if (!filter || filter(S.comps[S.cand[i]])) { S.focus = i; centerOn(S.comps[S.cand[i]]); return; }
   }
-  toast('該当する候補はありません');
+  toast('該当する点はありません');
 }
 
 async function save() {
@@ -462,7 +468,7 @@ $('reset').onclick = () => {
 $('save').onclick = save;
 $('redetect').onclick = () => {
   if (!cur()) return;
-  if (cur().dirty && !confirm('このページの変更を破棄して再検出しますか？')) return;
+  if (cur().dirty && !confirm('このページで切り替えた点を最初の状態に戻して、再検出しますか？')) return;
   loadPage(S.page, readParams());
 };
 
