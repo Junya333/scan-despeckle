@@ -210,7 +210,7 @@ function drawMarks() {
   const lw = Math.max(2, 2.5 / S.scale);
   for (const id of S.cand) {
     const c = S.comps[id];
-    // 極小点は数が多く画面がうるさくなるので、既定では丸を描かない(色は付く)
+    // 極小点は数が多いので、「極小点も丸で囲む」をオフにすると丸を描かない(色は付く)
     if (c.reason === 'tiny' && !$('tiny-markers').checked && S.cand[S.focus] !== id) continue;
     const r = Math.max(c.w, c.h) / 2 + Math.max(8, 10 / S.scale);
     const on = S.on.has(id);
