@@ -302,11 +302,13 @@ function labelAtXY(ix, iy) {
   return x >= 0 && y >= 0 && x < S.W && y < S.H ? S.labels[y * S.W + x] : 0;
 }
 
+// 小さい点は狙いにくいので、クリック位置から画面上でこの距離(px)以内の点も拾う
+const HIT_RADIUS = 24;
+
 function hit(ix, iy) {
   const id = labelAtXY(ix, iy);
   if (id && S.comps[id].reason) return id;
-  // 小さい点は狙いにくいので、近くの候補を拾う
-  const tol = 12 / S.scale;
+  const tol = HIT_RADIUS / S.scale;
   let best = 0, bd = Infinity;
   for (const cid of S.cand) {
     const k = S.comps[cid];
@@ -317,9 +319,31 @@ function hit(ix, iy) {
   return best;
 }
 
-function toggleManual(ix, iy) {
+// Ctrl+クリック用: 候補でない点も含めて、近くの黒い塊を拾う。
+// 少しずれて押したときに本文の文字を拾わないよう、離れた位置からは本文の大きさの塊を拾わない。
+function hitAny(ix, iy) {
   const id = labelAtXY(ix, iy);
-  if (!id) { toast('黒い点の上で、Ctrl キーを押しながらクリックしてください'); return; }
+  if (id) return id;
+  const p = cur().params;
+  const isText = c => Math.max(c.w, c.h) >= p.big_size || c.area >= p.big_area;
+  const tol = Math.min(HIT_RADIUS / S.scale, 200);
+  const x0 = Math.max(0, Math.floor(ix - tol)), x1 = Math.min(S.W - 1, Math.ceil(ix + tol));
+  const y0 = Math.max(0, Math.floor(iy - tol)), y1 = Math.min(S.H - 1, Math.ceil(iy + tol));
+  let best = 0, bd = tol * tol;
+  for (let y = y0; y <= y1; y++) {
+    for (let x = x0; x <= x1; x++) {
+      const l = S.labels[y * S.W + x];
+      if (!l) continue;
+      const dd = (x + 0.5 - ix) ** 2 + (y + 0.5 - iy) ** 2;
+      if (dd <= bd && (S.comps[l].reason || !isText(S.comps[l]))) { bd = dd; best = l; }
+    }
+  }
+  return best;
+}
+
+function toggleManual(ix, iy) {
+  const id = hitAny(ix, iy);
+  if (!id) { toast('黒い点の近くで、Ctrl キーを押しながらクリックしてください'); return; }
   const c = S.comps[id], it = cur();
   if (c.reason === 'manual') {
     S.on.delete(id); paintComp(id); c.reason = ''; paintComp(id);
@@ -342,7 +366,13 @@ viewer.addEventListener('mousedown', ev => {
   ev.preventDefault();
 });
 window.addEventListener('mousemove', ev => {
-  if (!drag) return;
+  if (!drag) {
+    if (S.labels && viewer.contains(ev.target)) {
+      const [ix, iy] = toImage(ev);
+      viewer.classList.toggle('hot', !!(ev.ctrlKey ? hitAny(ix, iy) : hit(ix, iy)));
+    }
+    return;
+  }
   const dx = ev.clientX - drag.sx, dy = ev.clientY - drag.sy;
   if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
   if (drag.mode === 'pan') {

@@ -51,6 +51,7 @@ ul.help li { margin: 2px 0; }
 
 .viewer { position: relative; flex: 1; overflow: hidden; background: #8a8a8a; cursor: grab; user-select: none; }
 .viewer.panning { cursor: grabbing; }
+.viewer.hot:not(.panning) { cursor: pointer; }
 .stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .stage img, .stage canvas { position: absolute; left: 0; top: 0; display: block; image-rendering: auto; }
 .stage canvas { pointer-events: none; }
