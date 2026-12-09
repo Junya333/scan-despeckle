@@ -21,7 +21,7 @@
       <li>画像を入れると、スキャンのときについた小さな黒い点(汚れ)を自動で探して、<b class="red">赤く</b>塗ります。赤い点は、ダウンロードした画像では消えています。</li>
       <li>文字の一部や句読点など、消えては困るものが赤くなっていたら、その点をクリックしてください。<b class="blue">青</b>に変わり、消えずに残ります。もう一度クリックすると赤に戻ります。</li>
       <li>最初から青い点は、汚れなのか句読点なのか判断がつかなかった点です。汚れだったら、クリックして赤にしてください。</li>
-      <li>汚れなのに色が付いていない点は、Ctrl キーを押しながらクリックすると赤になります。</li>
+      <li>丸で囲まれていない汚れは、Ctrl キーを押しながらクリックすると赤になります。</li>
       <li>確認が終わったら、下の「このページをダウンロード」を押してください。汚れを消した画像が保存されます。</li>
     </ol>
     <p class="muted small">画像はマウスでドラッグすると動かせます。マウスのホイールを回すと拡大・縮小できます。</p>
@@ -53,7 +53,7 @@
       <button id="review-next" title="次の要確認候補 (R)">要確認 ▶</button>
     </div>
     <label class="check"><input type="checkbox" id="markers" checked> 候補を丸で囲む (M)</label>
-    <label class="check indent"><input type="checkbox" id="tiny-markers"> 極小点(2px以下)も丸で囲む (T)</label>
+    <label class="check indent"><input type="checkbox" id="tiny-markers" checked> 極小点(2px以下)も丸で囲む (T)</label>
     <label class="check"><input type="checkbox" id="preview"> 仕上がり(白黒2値)を表示 (F)</label>
     <div class="row">
       <button id="all-on">色の付いた点をすべて赤にする</button>
